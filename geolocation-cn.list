@@ -1,0 +1,18 @@
+# Sat Dec 26 21:14:44 UTC 2026
+DOMAIN,
+DOMAIN,<?xml version="1.0" encoding="utf-8"?>
+DOMAIN,<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+DOMAIN,"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+DOMAIN,<html>
+DOMAIN,<head>
+DOMAIN,<title>503 Backend.max_conn reached</title>
+DOMAIN,</head>
+DOMAIN,<body>
+DOMAIN,<h1>Error 503 Backend.max_conn reached</h1>
+DOMAIN,<p>Backend.max_conn reached</p>
+DOMAIN,<h3>Error 54113</h3>
+DOMAIN,<p>Details: cache-bur-kbur8200096-BUR 1798319685 435619065</p>
+DOMAIN,<hr>
+DOMAIN,<p>Varnish cache server</p>
+DOMAIN,</body>
+DOMAIN,</html>
