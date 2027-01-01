@@ -73,12 +73,13 @@ jobs:
 
         # ChatGPT Voice
         if [ -f chatgpt-voice.json ]; then
-          echo "#" | sed "s/$/ $(date)/" > chatgpt-voice.list
-          jq -er '.prefixes | map(
-            if .ipv4Prefix then "IP-CIDR,\(.ipv4Prefix),no-resolve"
-            elif .ipv6Prefix then "IP-CIDR6,\(.ipv6Prefix),no-resolve"
-            else empty end
-          ) | if length > 0 then .[] else error("No ChatGPT Voice prefixes found") end' chatgpt-voice.json >> chatgpt-voice.list
+          mkdir -p lists/classical
+          jq -er '.prefixes[] | .ipv4Prefix // .ipv6Prefix // empty | "IP-CIDR,\(.)"' \
+            chatgpt-voice.json > lists/classical/chatgpt-voice.list
+
+          echo "# $(date)" > chatgpt-voice.list
+          sed -e '/:/s/^IP-CIDR,/IP-CIDR6,/' -e 's/$/,no-resolve/' \
+            lists/classical/chatgpt-voice.list >> chatgpt-voice.list
         fi
 
         # LAN
@@ -264,10 +265,7 @@ jobs:
         
         # 先备份 lists 目录中的文件到临时位置
         mkdir -p /tmp/release-files
-        cp lists/* /tmp/release-files/ 2>/dev/null || {
-          echo "No files found in lists directory"
-          exit 0
-        }
+        cp -R lists/. /tmp/release-files/
         
         # 备份 clash 目录中的手动维护列表（如果存在）
         if [ -d "clash" ]; then
@@ -282,20 +280,10 @@ jobs:
         git rm -rf . --quiet 2>/dev/null || true
         
         # 从备份位置复制文件到根目录
-        cp /tmp/release-files/* . 2>/dev/null || {
-          echo "Failed to copy files from backup directory"
-          exit 1
-        }
-        
-        # 显示要添加的文件
-        echo "Files to be added:"
-        ls -la *.list *.txt 2>/dev/null || echo "No matching files found"
-        
-        # 只添加具体的文件类型，避免添加目录
-        git add *.list *.txt 2>/dev/null || {
-          echo "No .list or .txt files to add"
-          exit 0
-        }
+        cp -R /tmp/release-files/. .
+
+        shopt -s nullglob
+        git add -- *.list *.txt classical/*.list
         
         # 检查是否有文件被添加到暂存区
         if ! git diff --cached --name-only | grep -q .; then
